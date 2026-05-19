@@ -1,39 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Advanced To-Do</title>
+  <title>Premium To-Do List</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Flatpickr -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" id="flatpickr-dark-theme" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"
+    disabled>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+  <!-- Theme Toggle -->
+  <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+    <i class="ph ph-moon" id="themeIcon"></i>
+  </button>
+  <div class="app-layout">
+    <div class="main-content container">
+      <header class="app-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2 id="greetingText" class="greeting-text" style="margin-bottom: 0;">Welcome!</h2>
+          <a href="pomodoro.html" class="nav-btn pomodoro-nav"
+            style="text-decoration: none; color: white; background: var(--btn-primary); padding: 8px 15px; border-radius: 20px; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 5px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">
+            <i class="ph-fill ph-timer"></i> Pomodoro
+          </a>
+        </div>
+        <h1><i class="ph-fill ph-check-circle"></i> Tasks</h1>
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="progress-text" id="progressText">0% Completed Today</p>
+      </header>
 
-  <div class="container">
-    <h1>To-Do List</h1>
+      <div class="input-section">
+        <div class="input-row main-input">
+          <input type="text" id="taskInput" placeholder="What needs to be done?">
+          <button id="addBtn"><i class="ph-bold ph-plus"></i></button>
+        </div>
+        <div class="input-row options-input">
+          <div class="custom-select">
+            <i class="ph-fill ph-flag priority-icon"></i>
+            <select id="priorityInput">
+              <option value="none">Priority</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="custom-select category-select">
+            <i class="ph-fill ph-folder category-icon"></i>
+            <select id="categoryInput">
+              <option value="none">Category</option>
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="shopping">Shopping</option>
+              <option value="health">Health</option>
+            </select>
+          </div>
+          <div class="custom-date">
+            <i class="ph-fill ph-calendar-blank date-icon"></i>
+            <input type="text" id="dateInput" placeholder="Select Date & Time">
+          </div>
+          <button id="reminderToggle" class="reminder-btn" aria-label="Toggle Reminder" title="Toggle Reminder">
+            <i class="ph ph-bell" id="reminderIcon"></i>
+          </button>
+        </div>
+      </div>
 
-    <div class="input-group">
-      <input type="text" id="taskInput" placeholder="Enter a task">
-      <button id="addBtn">Add</button>
+      <div class="controls-bar">
+        <div class="search-box">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search tasks...">
+        </div>
+        <div class="custom-select sort-select">
+          <i class="ph-fill ph-sort-ascending sort-icon"></i>
+          <select id="sortInput">
+            <option value="default">Default Sort</option>
+            <option value="dueDate">Due Date</option>
+            <option value="priority">Priority</option>
+            <option value="category">Category</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+
+      <div class="task-info">
+        <span id="taskCount">0 tasks remaining</span>
+        <button id="clearCompleted"><i class="ph ph-trash"></i> Clear Completed</button>
+      </div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <i class="ph-duotone ph-list-dashes"></i>
+        <p>No tasks found.</p>
+      </div>
+
+      <ul id="taskList"></ul>
     </div>
 
-    <div class="top-bar">
-      <input type="text" id="searchInput" placeholder="Search tasks...">
-    </div>
+    <aside class="sidebar">
 
-    <div class="filters">
-      <button onclick="filterTasks('all')">All</button>
-      <button onclick="filterTasks('completed')">Completed</button>
-      <button onclick="filterTasks('pending')">Pending</button>
-    </div>
+      <!-- Alert Widget -->
+      <div id="alertModal" class="sidebar-widget hidden">
+        <div class="widget-content alert-content">
+          <div class="alert-icon-ring"><i class="ph-fill ph-bell-ringing"></i></div>
+          <h2>Deadline Reached!</h2>
+          <p id="alertTaskName" class="alert-task-name">Task Name</p>
+          <button id="alertAcknowledge" class="alert-ack-btn">Acknowledge</button>
+        </div>
+      </div>
 
-    <div class="task-info">
-      <span id="taskCount">0 tasks</span>
-      <button id="clearCompleted">Clear Completed</button>
-    </div>
-
-    <ul id="taskList"></ul>
+      <!-- Permission Modal (Persistent) -->
+    </aside>
   </div>
 
+  <div id="permissionModal" class="modal-overlay hidden">
+    <div class="modal-content alert-content">
+      <div class="alert-icon-ring" style="background: rgba(102, 126, 234, 0.1); color: var(--btn-primary);">
+        <i class="ph-fill ph-bell-ringing"></i>
+      </div>
+      <h2>Enable Notifications</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 15px;">We need your permission to show you
+        deadline alarms and notifications.</p>
+      <div style="display: flex; gap: 10px;">
+        <button id="allowPermissionsBtn" class="alert-ack-btn" style="flex: 1;">Allow</button>
+        <button id="denyPermissionsBtn" class="alert-ack-btn"
+          style="flex: 1; background: var(--input-bg); color: var(--text-primary); border: var(--glass-border);">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div> <!-- Alarm Audio -->
+  <audio id="alarmAudio" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+  <audio id="pomoAudio" src="https://assets.mixkit.co/active_storage/sfx/2870/2870-preview.mp3" preload="auto"></audio>
+
+  <!-- Flatpickr JS -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <!-- SortableJS -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <script src="script.js"></script>
 </body>
+
 </html>
